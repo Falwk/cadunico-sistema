@@ -1119,6 +1119,9 @@ def _config_defaults() -> dict:
         'telegram_backup_ativo': '0',
         'telegram_backup_frequencia': '1h',
         'telegram_ultimo_backup': '',
+        # Troca obrigatória de senha para todos: instante (ISO, Belém) a partir do
+        # qual só vale senha alterada depois dele. '' = exigência desligada.
+        'troca_senha_obrigatoria_desde': '',
     }
 
 
@@ -1939,6 +1942,7 @@ def _assegurar_colunas_usuarios_conn(conn):
             "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS ativo INTEGER NOT NULL DEFAULT 1",
             "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS termo_aceito_em TEXT",
             "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS session_token TEXT",
+            "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS senha_alterada_em TEXT",
         ]
     else:
         sqls = [
@@ -1950,6 +1954,7 @@ def _assegurar_colunas_usuarios_conn(conn):
             "ALTER TABLE usuarios ADD COLUMN ativo INTEGER NOT NULL DEFAULT 1",
             "ALTER TABLE usuarios ADD COLUMN termo_aceito_em TEXT",
             "ALTER TABLE usuarios ADD COLUMN session_token TEXT",
+            "ALTER TABLE usuarios ADD COLUMN senha_alterada_em TEXT",
         ]
     cur = conn.cursor()
     for sql in sqls:
@@ -1981,7 +1986,8 @@ def init_db():
             telefone TEXT,
             unidade TEXT DEFAULT 'Tomé-Açu (Sede)',
             tentativas_login INTEGER NOT NULL DEFAULT 0,
-            bloqueado_ate TEXT
+            bloqueado_ate TEXT,
+            senha_alterada_em TEXT
         )''')
         cur.execute('''CREATE TABLE IF NOT EXISTS atendimentos (
             id SERIAL PRIMARY KEY,
@@ -2273,7 +2279,8 @@ def init_db():
             telefone TEXT,
             unidade TEXT DEFAULT 'Tomé-Açu (Sede)',
             tentativas_login INTEGER NOT NULL DEFAULT 0,
-            bloqueado_ate TEXT
+            bloqueado_ate TEXT,
+            senha_alterada_em TEXT
         )''')
         c.execute('''CREATE TABLE IF NOT EXISTS atendimentos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -2644,6 +2651,15 @@ def _verificar_inatividade_sessao():
                 if u_db.get('termo_aceito_em'):
                     session['termo_aceito'] = True
 
+            # Trava de troca obrigatória de senha: sessão marcada não navega para
+            # nenhuma outra tela — a troca vem antes até do Termo. Endpoint
+            # None (rota inexistente) cai aqui com segurança, pois None não
+            # está na lista de exceções.
+            if session.get('trocar_senha') and request.endpoint not in (
+                'trocar_senha_obrigatorio', 'logout', 'login'
+            ):
+                return redirect(url_for('trocar_senha_obrigatorio'))
+
             # Exige assinatura do Termo de Responsabilidade e Confidencialidade (Informe 92 SAGICAD / LGPD)
             if not session.get('termo_aceito') and request.endpoint not in (
                 'termo_responsabilidade', 'trocar_senha_obrigatorio', 'logout', 'login'
@@ -2897,6 +2913,31 @@ def _notificar_admin_senha_incorreta(usuario, tentativas):
     return sucesso
 
 
+def _precisa_trocar_senha_por_corte(u_dict, cfg=None):
+    """Decide se o usuário deve trocar a senha neste login.
+
+    Força a troca quando a flag individual trocar_senha está ativa OU quando
+    há um corte global ativo (config troca_senha_obrigatoria_desde) e a senha
+    foi alterada antes desse corte (ou nunca foi registrada). As datas são
+    comparadas como strings ISO no mesmo fuso (Belém), o que é seguro no
+    formato gerado por datetime.now(_TZ_BELEM).isoformat().
+    """
+    if u_dict.get('trocar_senha'):
+        return True
+    if cfg is None:
+        try:
+            cfg = get_config()
+        except Exception:
+            return False
+    corte = str((cfg or {}).get('troca_senha_obrigatoria_desde') or '').strip()
+    if not corte:
+        return False
+    alterada = str(u_dict.get('senha_alterada_em') or '').strip()
+    if not alterada:
+        return True
+    return alterada < corte
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     erro = None
@@ -2975,10 +3016,10 @@ def login():
             session['perfil'] = u['perfil']
             session['unidade'] = u.get('unidade') or 'Tomé-Açu (Sede)'
             session['acesso_sibec'] = bool(u.get('acesso_sibec'))
-            session['trocar_senha'] = bool(u.get('trocar_senha'))
+            session['trocar_senha'] = _precisa_trocar_senha_por_corte(u_dict)
             session['termo_aceito'] = bool(u_dict.get('termo_aceito_em'))
             audit('LOGIN', f"login={login_}")
-            if u.get('trocar_senha'):
+            if session['trocar_senha']:
                 return redirect(url_for('trocar_senha_obrigatorio'))
             if not session['termo_aceito']:
                 return redirect(url_for('termo_responsabilidade'))
@@ -3062,9 +3103,11 @@ def trocar_senha_obrigatorio():
             erros.append('As senhas não coincidem.')
         if not erros:
             conn = get_db()
+            _assegurar_colunas_usuarios_conn(conn)
+            agora_iso = datetime.now(_TZ_BELEM).isoformat()
             _exec(conn,
-                "UPDATE usuarios SET senha=?, trocar_senha=0 WHERE id=?",
-                (generate_password_hash(nova), session['usuario_id'])
+                "UPDATE usuarios SET senha=?, trocar_senha=0, senha_alterada_em=? WHERE id=?",
+                (generate_password_hash(nova), agora_iso, session['usuario_id'])
             )
             conn.commit()
             conn.close()
@@ -3419,11 +3462,12 @@ def redefinir_senha(token):
         if nova != conf:
             erros.append('As senhas digitadas não coincidem.')
         if not erros:
+            agora_iso = datetime.now(_TZ_BELEM).isoformat()
             conn = get_db()
             try:
                 _exec(conn,
-                    "UPDATE usuarios SET senha=?, trocar_senha=0, tentativas_login=0, bloqueado_ate=NULL WHERE id=?",
-                    (generate_password_hash(nova), uid)
+                    "UPDATE usuarios SET senha=?, trocar_senha=0, tentativas_login=0, bloqueado_ate=NULL, senha_alterada_em=? WHERE id=?",
+                    (generate_password_hash(nova), agora_iso, uid)
                 )
                 conn.commit()
             except Exception:
@@ -3434,8 +3478,8 @@ def redefinir_senha(token):
                 _assegurar_colunas_usuarios_conn(conn)
                 try:
                     _exec(conn,
-                        "UPDATE usuarios SET senha=?, trocar_senha=0, tentativas_login=0, bloqueado_ate=NULL WHERE id=?",
-                        (generate_password_hash(nova), uid)
+                        "UPDATE usuarios SET senha=?, trocar_senha=0, tentativas_login=0, bloqueado_ate=NULL, senha_alterada_em=? WHERE id=?",
+                        (generate_password_hash(nova), agora_iso, uid)
                     )
                     conn.commit()
                 except Exception:
@@ -3444,8 +3488,8 @@ def redefinir_senha(token):
                     except Exception:
                         pass
                     _exec(conn,
-                        "UPDATE usuarios SET senha=?, trocar_senha=0 WHERE id=?",
-                        (generate_password_hash(nova), uid)
+                        "UPDATE usuarios SET senha=?, trocar_senha=0, senha_alterada_em=? WHERE id=?",
+                        (generate_password_hash(nova), agora_iso, uid)
                     )
                     conn.commit()
             conn.close()
@@ -5232,9 +5276,10 @@ def editar_usuario(uid):
                 erros.append(msg_erro)
         if not erros:
             if nova_senha:
+                agora_iso = datetime.now(_TZ_BELEM).isoformat()
                 _exec(conn,
-                    "UPDATE usuarios SET nome=?,login=?,senha=?,perfil=?,acesso_sibec=?,trocar_senha=0,email=?,telefone=?,unidade=? WHERE id=?",
-                    (nome, login_, generate_password_hash(nova_senha), perfil, acesso_sibec, email, telefone, unidade, uid)
+                    "UPDATE usuarios SET nome=?,login=?,senha=?,perfil=?,acesso_sibec=?,trocar_senha=0,senha_alterada_em=?,email=?,telefone=?,unidade=? WHERE id=?",
+                    (nome, login_, generate_password_hash(nova_senha), perfil, acesso_sibec, agora_iso, email, telefone, unidade, uid)
                 )
             else:
                 _exec(conn,

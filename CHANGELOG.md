@@ -5,6 +5,15 @@ Todas as atualizações notáveis, correções de segurança e novas funcionalid
 
 ---
 
+## [Não lançado] - 06/12/2026
+### 🛡️ Troca obrigatória de senha para todos os usuários
+* **Exigência no próximo login:** novo mecanismo durável em `app.py` — a config `troca_senha_obrigatoria_desde` (instante ISO, fuso de Belém) e a coluna `senha_alterada_em` em `usuarios` fazem o login forçar a troca quando a senha é anterior ao corte ou nunca foi registrada; ao trocar, a flag é limpa e a data da troca é gravada, sem loop.
+* **Trava de sessão:** o `before_request` agora redireciona para `/trocar-senha` qualquer sessão marcada que tente navegar para outra tela, antes da trava do Termo.
+* **Script de ativação:** novo `scripts/forcar_troca_senha_todos.py` (com `--dry-run` e `--desativar`) define o corte e marca `trocar_senha=1` para todos os usuários ativos.
+* **Tela redesenhada:** `templates/trocar_senha.html` passa a se chamar "Atualize sua senha", com explicação institucional, passos numerados, requisitos da nova senha, aviso de bloqueio e contato de suporte da SETAS.
+
+---
+
 ## [Versão 2.5.0] - 08/09/2026
 ### ✨ Novidades & Melhorias
 * **Divisão de Polos e Ordenação Dinâmica de Bairros:**
