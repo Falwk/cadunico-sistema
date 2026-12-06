@@ -14,12 +14,42 @@
     font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);
     margin-top: 6px; line-height: 1.4;
   }
+  .texto-troca {
+    font-size: 0.9rem; color: var(--md-sys-color-on-surface-variant);
+    line-height: 1.5; margin: 0 0 16px 0;
+  }
+  .passos {
+    margin: 0 0 16px 20px; padding: 0;
+    font-size: 0.9rem; color: var(--md-sys-color-on-surface); line-height: 1.5;
+  }
+  .passos li { margin-bottom: 6px; }
+  .requisitos {
+    margin-top: 16px; padding: 12px 14px;
+    background: var(--md-sys-color-surface-container-low);
+    border-radius: var(--md-sys-shape-corner-medium);
+    font-size: 0.85rem; color: var(--md-sys-color-on-surface); line-height: 1.5;
+  }
+  .requisitos ul { margin: 6px 0 0 18px; padding: 0; }
+  .requisitos li { margin-bottom: 4px; }
+  .suporte {
+    text-align: center; margin-top: 20px; font-size: 0.8rem;
+    color: var(--md-sys-color-on-surface-variant); line-height: 1.5;
+  }
+  .suporte a { color: var(--md-sys-color-primary); font-weight: 600; text-decoration: none; }
 </style>
 <div class="container" style="max-width:420px">
   <div class="card" style="margin-top:40px">
-    <div class="card-title">🔒 Troca de Senha Obrigatória</div>
+    <div class="card-title">🔒 Atualize sua senha</div>
+    <p class="texto-troca">
+      Por segurança, estamos pedindo a todos os usuários do sistema que criem uma nova senha no próximo acesso. Isso protege as informações das famílias atendidas pelo Cadastro Único e o seu acesso.
+    </p>
+    <ol class="passos">
+      <li>Crie uma nova senha abaixo;</li>
+      <li>Confirme a nova senha;</li>
+      <li>A partir de agora, use só a nova senha — a antiga deixa de valer.</li>
+    </ol>
     <div class="alerta alerta-aviso" style="margin-bottom:16px">
-      Por segurança, você precisa definir uma nova senha antes de continuar.
+      Você precisa atualizar a senha para continuar usando o sistema. Não é possível seguir sem concluir esta etapa.
     </div>
     {% for e in erros %}<div class="alerta alerta-erro">{{ e }}</div>{% endfor %}
     <form method="POST">
@@ -44,6 +74,20 @@
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%">Salvar Nova Senha</button>
     </form>
+    <div class="requisitos">
+      <strong>Sua nova senha deve:</strong>
+      <ul>
+        <li>Ter no mínimo 8 caracteres, com letras e números;</li>
+        <li>Ser diferente da senha antiga;</li>
+        <li>Evitar senhas comuns, como sequências ou datas;</li>
+        <li>Ser só sua — não compartilhe sua senha com ninguém.</li>
+      </ul>
+    </div>
+    <p class="suporte">
+      Não consegue trocar? Procure a SETAS — Coordenação do Cadastro Único ·
+      <a href="tel:+5591992540128">(91) 99254-0128</a> ·
+      <a href="mailto:setascadastrounico@gmail.com">setascadastrounico@gmail.com</a>
+    </p>
   </div>
 </div>
 <script>
