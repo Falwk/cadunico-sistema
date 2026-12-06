@@ -1,5 +1,20 @@
 {% extends 'base.html' %}
 {% block content %}
+<style>
+  .campo-senha { position: relative; }
+  .campo-senha input { padding-right: 48px; }
+  .toggle-senha {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+    border: none; border-radius: var(--md-sys-shape-corner-full); background: transparent;
+    color: var(--md-sys-color-on-surface-variant); cursor: pointer;
+  }
+  .toggle-senha:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent); }
+  .ajuda-senha {
+    font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);
+    margin-top: 6px; line-height: 1.4;
+  }
+</style>
 <div class="container" style="max-width:420px">
   <div class="card" style="margin-top:40px">
     <div class="card-title">🔒 Troca de Senha Obrigatória</div>
@@ -10,14 +25,38 @@
     <form method="POST">
       <div class="form-group">
         <label for="nova_senha">Nova Senha *</label>
-        <input type="password" id="nova_senha" name="nova_senha" placeholder="Mínimo 6 caracteres" required minlength="6">
+        <div class="campo-senha">
+          <input type="password" id="nova_senha" name="nova_senha" placeholder="Mínimo 8 caracteres, com letra e número" required minlength="8">
+          <button type="button" class="toggle-senha" onclick="alternarVisibilidadeSenha('nova_senha', this)" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">
+            <span class="ms sm">visibility</span>
+          </button>
+        </div>
+        <p class="ajuda-senha">A senha deve ter no mínimo 8 caracteres, com letras e números.</p>
       </div>
       <div class="form-group">
         <label for="confirmar_senha">Confirmar Nova Senha *</label>
-        <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="Repita a nova senha" required minlength="6">
+        <div class="campo-senha">
+          <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="Repita a nova senha" required minlength="8">
+          <button type="button" class="toggle-senha" onclick="alternarVisibilidadeSenha('confirmar_senha', this)" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">
+            <span class="ms sm">visibility</span>
+          </button>
+        </div>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%">Salvar Nova Senha</button>
     </form>
   </div>
 </div>
+<script>
+  function alternarVisibilidadeSenha(id, botao) {
+    var campo = document.getElementById(id);
+    if (!campo) return;
+    var mostrar = campo.type === 'password';
+    campo.type = mostrar ? 'text' : 'password';
+    botao.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    botao.setAttribute('title', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    var icone = botao.querySelector('.ms');
+    if (icone) icone.textContent = mostrar ? 'visibility_off' : 'visibility';
+  }
+</script>
 {% endblock %}

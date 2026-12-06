@@ -4,6 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recuperar Senha - CadÚnico 25 Anos</title>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<meta name="theme-color" content="#006E2D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/m3-tokens.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/m3.css') }}">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -225,18 +240,63 @@
   }
 
   .voltar:hover { color: var(--cad-verde-escuro); }
+
+  .tema-flutuante {
+    position: fixed; top: 20px; right: 20px; z-index: 10;
+    width: auto; padding: 0 14px; gap: 6px; font-size: 0.85rem; font-weight: 600;
+  }
+
+  .suporte {
+    text-align: center; margin-top: 16px; font-size: 0.8rem; color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .suporte a { color: var(--cad-verde); font-weight: 600; text-decoration: none; }
+
+  [data-theme="dark"] body {
+    background: linear-gradient(135deg, #00331A 0%, #004D22 55%, #3D1D5E 100%);
+  }
+  [data-theme="dark"] .box {
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+  [data-theme="dark"] h1,
+  [data-theme="dark"] label,
+  [data-theme="dark"] .canal-btn span { color: var(--md-sys-color-on-surface); }
+  [data-theme="dark"] .sub,
+  [data-theme="dark"] .voltar,
+  [data-theme="dark"] .suporte { color: var(--md-sys-color-on-surface-variant); }
+  [data-theme="dark"] input[type=text] {
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    border-color: var(--md-sys-color-outline);
+  }
+  [data-theme="dark"] .canal-btn {
+    background: var(--md-sys-color-surface-container);
+    border-color: var(--md-sys-color-outline);
+  }
+  [data-theme="dark"] .canal-btn:hover { background: var(--md-sys-color-surface-container-high); }
+  [data-theme="dark"] .canal-btn.selecionado { background: var(--md-sys-color-primary-container); }
+  [data-theme="dark"] .erro { background: #3B1111; color: #FECACA; border-color: #7F1D1D; }
+  [data-theme="dark"] .ok { background: #052E16; color: #BBF7D0; border-color: #14532D; }
+  [data-theme="dark"] .ok span { color: #86EFAC; }
+  [data-theme="dark"] .aviso { background: #33270A; color: #FDE68A; border-color: #713F12; }
 </style>
 </head>
 <body>
+<button type="button" class="icon-btn tonal tema-flutuante" onclick="alternarTema()" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
+  <span class="ms" id="icone-tema">dark_mode</span>
+  <span>Tema</span>
+</button>
 <div class="box">
   <div style="text-align:center; margin-bottom:16px;">
-    <div class="logo-icon" style="display:inline-flex;">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 2l-2 2m-2-2l2 2M3 11v-1a6 6 0 0 1 12 0v1m-6-1v6m0 0l-3-3m3 3l3-3"/></svg>
-    </div>
+    <img src="{{ url_for('static', filename='logos/cadunico_25anos.png') }}" class="logo-light" alt="Cadastro Único 25 Anos" style="height:48px; max-width:100%; object-fit:contain;">
+    <img src="{{ url_for('static', filename='logos/cadunico_25anos_branco.png') }}" class="logo-dark" alt="Cadastro Único 25 Anos" style="height:48px; max-width:100%; object-fit:contain;">
+    <p style="font-size:0.75rem; font-weight:700; color:#047857; margin-top:8px;">SETAS &middot; Prefeitura Municipal de Tomé-Açu</p>
   </div>
 
   <h1>Recuperar Senha</h1>
-  <p class="sub">Informe seu login e escolha como receber o link de redefinição.</p>
+  <p class="sub">Informe seu usuário e escolha como receber o link de redefinição.</p>
 
   {% if erro %}<div class="erro">{{ erro }}</div>{% endif %}
 
@@ -249,16 +309,16 @@
 
   <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
     <a href="{{ wpp_web_url or canal }}" target="_blank" rel="noopener noreferrer" class="btn btn-wpp" style="display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; padding:12px; font-weight:700;">
-      💻 Abrir no WhatsApp Web (Computador)
+      <span class="ms sm">computer</span> Abrir no WhatsApp Web (Computador)
     </a>
     <a href="{{ wpp_api_url or canal }}" target="_blank" rel="noopener noreferrer" class="btn" style="background:#25D366; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; padding:12px; font-weight:700;">
-      📱 Abrir no Celular / Aplicativo
+      <span class="ms sm">smartphone</span> Abrir no Celular / Aplicativo
     </a>
   </div>
 
   <div class="aviso" style="margin-top:10px;">
     <strong>Não conseguiu abrir o WhatsApp?</strong><br>
-    Peça ao <strong>Administrador do Sistema</strong> no painel de usuários para redefinir sua senha com a senha provisória padrão <code>Mudar@123</code>.
+    Peça ao <strong>Administrador do Sistema</strong> para redefinir sua senha com uma senha provisória.
   </div>
 
   {% elif msg == 'email_enviado' %}
@@ -273,25 +333,25 @@
     <strong>Acesso Imediato via Administrador:</strong><br>
     Este usuário ainda não possui canal automático ativo (e-mail institucional ou celular cadastrado).<br>
     <br>
-    Solicite ao <strong>Administrador do Sistema</strong> ou Coordenação para redefinir sua senha no painel administrativo. O gestor fornecerá a senha provisória <code>Mudar@123</code> para seu acesso imediato.
+    Solicite ao <strong>Administrador do Sistema</strong> ou Coordenação para redefinir sua senha no painel administrativo. O gestor fornecerá uma senha provisória para seu acesso imediato, com troca obrigatória no primeiro login.
   </div>
 
   {% else %}
   <form method="POST" id="form-recuperar">
     <div>
-      <label for="login">Seu usuário (login)</label>
-      <input type="text" id="login" name="login" placeholder="Digite seu login" required autofocus>
+      <label for="login">Usuário</label>
+      <input type="text" id="login" name="login" placeholder="Digite seu usuário" required autofocus>
     </div>
     <label style="margin-bottom:8px; display:block;">Como deseja receber o link?</label>
     <div class="canal-grid">
       <label class="canal-btn" id="btn-wpp" onclick="selecionar('whatsapp',this)">
         <input type="radio" name="canal" value="whatsapp" checked>
-        <span class="canal-icon">📱</span>
+        <span class="ms canal-icon">smartphone</span>
         <span>WhatsApp</span>
       </label>
       <label class="canal-btn" id="btn-email" onclick="selecionar('email',this)">
         <input type="radio" name="canal" value="email">
-        <span class="canal-icon">✉️</span>
+        <span class="ms canal-icon">mail</span>
         <span>E-mail</span>
       </label>
     </div>
@@ -300,14 +360,36 @@
   {% endif %}
 
   <a href="{{ url_for('login') }}" class="voltar">← Voltar para o login</a>
+
+  <p class="suporte">
+    Precisa de acesso ou esqueceu seu usuário? Procure a SETAS — Coordenação do Cadastro Único &middot;
+    <a href="tel:+5591992540128">(91) 99254-0128</a> &middot;
+    <a href="mailto:setascadastrounico@gmail.com">setascadastrounico@gmail.com</a>
+  </p>
 </div>
 <script>
+function temaAtual() {
+  var t = document.documentElement.getAttribute('data-theme');
+  if (t) return t;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function atualizarIconeTema() {
+  var el = document.getElementById('icone-tema');
+  if (el) el.textContent = temaAtual() === 'dark' ? 'light_mode' : 'dark_mode';
+}
+function alternarTema() {
+  var novo = temaAtual() === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', novo);
+  try { localStorage.setItem('tema', novo); } catch (e) {}
+  atualizarIconeTema();
+}
 function selecionar(val, el) {
   document.querySelectorAll('.canal-btn').forEach(b => b.classList.remove('selecionado'));
   el.classList.add('selecionado');
   el.querySelector('input').checked = true;
 }
 document.addEventListener('DOMContentLoaded', () => {
+  atualizarIconeTema();
   const wppBtn = document.getElementById('btn-wpp');
   if (wppBtn) selecionar('whatsapp', wppBtn);
 });
