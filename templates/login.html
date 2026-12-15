@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/m3-tokens.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/m3.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/m3-tokens.css', v='20261215b') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/m3.css', v='20261215b') }}">
 <style>
   body {
     align-items: center;
@@ -81,7 +81,7 @@
     padding-top: 16px; border-top: 1px solid var(--md-sys-color-outline-variant); font-weight: 500;
   }
 
-  .tema-flutuante { position: fixed; top: 20px; right: 20px; z-index: 10; width: auto; padding: 0 14px; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+  .tema-flutuante { position: fixed; top: 20px; right: 20px; z-index: 10; width: 44px; height: 44px; padding: 0; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
 
   .suporte {
     text-align: center; margin-top: 16px; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);
@@ -94,7 +94,6 @@
 
 <button type="button" class="icon-btn tonal tema-flutuante" onclick="alternarTema()" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
   <span class="ms" id="icone-tema">dark_mode</span>
-  <span>Tema</span>
 </button>
 
 <div class="login-wrapper">
