@@ -241,7 +241,8 @@
             {{ session.usuario_nome[0]|upper if session.usuario_nome else 'U' }}
           </div>
           <div class="user-info">
-            <span class="user-name">{{ session.usuario_nome }}</span>
+            {% set partes_nome = (session.usuario_nome or '').split() %}
+            <span class="user-name" title="{{ session.usuario_nome }}">{{ partes_nome[0] ~ ' ' ~ partes_nome[-1] if partes_nome|length > 2 else session.usuario_nome }}</span>
             <span class="user-role">{{ 'Administrador' if session.perfil == 'admin' else ('Assistente Social' if session.perfil == 'assistente_social' else 'Entrevistador') }}</span>
           </div>
         </a>
