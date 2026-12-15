@@ -941,7 +941,7 @@ header.top-header {
 .icon-btn.tonal, .user-profile-chip { background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--v2-borda); }
 .icon-btn.tonal:hover, .user-profile-chip:hover { background: var(--md-sys-color-surface-container-low); }
 .avatar-circle { background: linear-gradient(135deg, var(--v2-roxo-500), var(--v2-roxo-700)); color: #FFFFFF; }
-.btn-tema-texto { width: auto; padding: 0 16px; gap: 7px; font: inherit; font-size: .875rem; font-weight: 650; color: var(--md-sys-color-on-surface); border-radius: 999px; }
+.btn-tema-texto { width: 48px; padding: 0; color: var(--md-sys-color-on-surface); border-radius: 999px; }
 
 .page-content { width: 100%; max-width: 1320px; margin: 0 auto; padding: 26px 28px 40px; }
 .page-title, h1.page-title { font-size: 1.85rem; line-height: 2.25rem; font-weight: 750; letter-spacing: -.025em; }
