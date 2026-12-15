@@ -28,8 +28,8 @@ def pal(argb):
 primary_hue = Hct.from_int(SEEDS["primary"]).hue
 P = {k: pal(v) for k, v in SEEDS.items()}
 # Neutros levemente tingidos de verde (como no M3 Expressive)
-P["neutral"] = TonalPalette.from_hue_and_chroma(primary_hue, 6.0)
-P["neutral_variant"] = TonalPalette.from_hue_and_chroma(primary_hue, 10.0)
+P["neutral"] = TonalPalette.from_hue_and_chroma(primary_hue, 4.0)
+P["neutral_variant"] = TonalPalette.from_hue_and_chroma(primary_hue, 8.0)
 
 
 def hx(argb):
@@ -46,7 +46,7 @@ def scheme(dark):
     for name in ("primary", "secondary", "tertiary", "error"):
         r[name] = role(name, T(40, 80))
         r[f"on-{name}"] = role(name, T(100, 20))
-        r[f"{name}-container"] = role(name, T(90, 30))
+        r[f"{name}-container"] = role(name, T(93, 28))  # visual v2: container mais suave, menos neon
         r[f"on-{name}-container"] = role(name, T(10, 90))
     r["surface"] = role("neutral", T(98, 6))
     r["surface-dim"] = role("neutral", T(87, 6))
@@ -67,10 +67,10 @@ def scheme(dark):
     r["shadow"] = "#000000"
     # Cores de status (sucesso/aviso) harmonizadas com a marca
     r["success"] = role("primary", T(40, 80))
-    r["success-container"] = role("primary", T(90, 30))
+    r["success-container"] = role("primary", T(93, 28))
     r["on-success-container"] = role("primary", T(10, 90))
     r["warning"] = role("tertiary", T(40, 80))
-    r["warning-container"] = role("tertiary", T(90, 30))
+    r["warning-container"] = role("tertiary", T(93, 28))
     r["on-warning-container"] = role("tertiary", T(10, 90))
     return r
 
